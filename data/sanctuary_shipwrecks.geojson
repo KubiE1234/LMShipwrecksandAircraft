@@ -1,0 +1,23 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -87.7,
+          44.1
+        ]
+      },
+      "properties": {
+        "name": "Rouse Simmons",
+        "year": 1912,
+        "type": "Schooner",
+        "image_thumb": "images/rouse_simmons_thumb.jpg",
+        "image_full": "https://commons.wikimedia.org/wiki/File:Rouse_Simmons_1913_Photo_from_the_Marine_Review.jpg",
+        "image_credit": "The Marine Review (1913), Public Domain"
+      }
+    }
+  ]
+}

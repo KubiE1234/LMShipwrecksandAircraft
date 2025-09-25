@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Lake Michigan Shipwrecks and Plane Crashes</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    #map { height: 100vh; }
+    .popup-img { max-width: 200px; display: block; margin: 5px auto; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script src="data/sanctuary_shipwrecks.geojson" type="text/javascript"></script>
+  <script src="data/other_shipwrecks.geojson" type="text/javascript"></script>
+  <script src="data/planewrecks.geojson" type="text/javascript"></script>
+  <script>
+    var map = L.map('map').setView([44.0, -87.0], 7);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    function onEachFeature(feature, layer) {
+      if (feature.properties && feature.properties.name) {
+        var popup = "<b>" + feature.properties.name + "</b><br>" +
+                    (feature.properties.year ? "Year: " + feature.properties.year + "<br>" : "") +
+                    (feature.properties.type ? "Type: " + feature.properties.type + "<br>" : "") +
+                    (feature.properties.image_thumb ? "<img class='popup-img' src='" + feature.properties.image_thumb + "'><br>" : "") +
+                    (feature.properties.image_credit ? "<small>" + feature.properties.image_credit + "</small><br>" : "") +
+                    (feature.properties.image_full ? "<a href='" + feature.properties.image_full + "' target='_blank'>View full image</a>" : "");
+        layer.bindPopup(popup);
+      }
+    }
+
+    function loadGeoJSON(url, layerGroup) {
+      fetch(url).then(res => res.json()).then(data => {
+        L.geoJSON(data, { onEachFeature: onEachFeature }).addTo(layerGroup);
+      });
+    }
+
+    var sanctuaryLayer = L.layerGroup().addTo(map);
+    var otherLayer = L.layerGroup().addTo(map);
+    var planeLayer = L.layerGroup().addTo(map);
+
+    loadGeoJSON('data/sanctuary_shipwrecks.geojson', sanctuaryLayer);
+    loadGeoJSON('data/other_shipwrecks.geojson', otherLayer);
+    loadGeoJSON('data/planewrecks.geojson', planeLayer);
+
+    var overlays = {
+      "Sanctuary Shipwrecks": sanctuaryLayer,
+      "Other Shipwrecks": otherLayer,
+      "Plane Crashes": planeLayer
+    };
+    L.control.layers(null, overlays).addTo(map);
+  </script>
+</body>
+</html>
